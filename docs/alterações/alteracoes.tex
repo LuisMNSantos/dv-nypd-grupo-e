@@ -575,6 +575,83 @@ de texto por baixo do gráfico e na conclusão.
 \end{figure}
 
 % ==============================================================================
+\section{Figura 4 interativa: painel da \% de mulheres ao longo do tempo}
+
+\ficha{27 nov 2026}
+      {\texttt{R/trabalho\_vd.ipynb} (célula da Figura 4 interativa, frase por baixo e conclusão)}
+      {\texttt{fig/figura\_rua\_4\_distritos\_harassment2\_interativa.html}}
+      {o commit que acrescenta esta entrada (\texttt{git log -{}- docs/})}
+      {Grupo E}
+
+\subsection*{O que mudou}
+
+\begin{itemize}
+  \item Novo 4.º painel, por baixo dos três e a toda a largura: \% de vítimas mulheres por ano
+        (2020--2025), uma linha por distrito, todas na mesma cor, com o nome no fim de cada linha e a
+        linha dos 50\,\% tracejada. O eixo y está centrado nos 50\,\%, com a mesma distância para
+        cima e para baixo, calculada a partir dos dados; não começa em 0, e isso está escrito no
+        título do eixo.
+  \item O painel usa a mesma chave de clique (\texttt{boro}): clicar num distrito em qualquer dos
+        quatro painéis destaca-o em todos, incluindo a linha, os pontos e o nome no painel 4.
+  \item Ao passar o rato num ponto do painel 4: distrito, ano, \% de mulheres e ``$n$ mulheres em
+        $N$ queixas''.
+  \item Nova tabela \texttt{har\_ano} (queixas por ano, distrito e sexo), com um controlo: 60 linhas
+        (6 anos $\times$ 5 distritos $\times$ 2 sexos) e, somando os anos, as contagens da Figura 4.
+        As queixas por ano no tooltip dos painéis 1 e 2 passam a vir desta tabela.
+  \item Título: ``Em que distritos há mais vítimas de harassment 2, e isso muda ao longo do tempo?''.
+\end{itemize}
+
+Detalhes técnicos: com dois \texttt{subplot()} encaixados (três painéis em cima, um em baixo), o
+\texttt{plotly} troca os nomes dos eixos y dos painéis de cima; a ordem dos distritos é por isso
+aplicada depois de construir o gráfico, ao eixo ligado a cada painel. As linhas dos 50\,\% e o
+título do painel 4 também são acrescentados depois de construir o gráfico.
+
+\subsection*{Justificação}
+
+\begin{itemize}
+  \item \textbf{A \% e não as contagens:} a pergunta é quem são as vítimas, não quantas. As
+        contagens por ano mudam com o volume total de queixas (2020 foi um ano atípico, com a
+        pandemia); a percentagem mostra se a composição muda. As contagens por ano continuam no
+        tooltip dos painéis 1 e 2.
+  \item \textbf{Na mesma figura:} o clique só liga gráficos que estão no mesmo HTML. Em cima fica
+        o ``onde'' e em baixo o ``quando'': é a figura que junta as duas partes da pergunta central.
+  \item \textbf{Todas as linhas na mesma cor:} nos outros painéis as cores querem dizer homens e
+        mulheres; aqui o distrito identifica-se pelo nome no fim da linha e pelo clique, que isola
+        uma linha.
+  \item \textbf{Eixo centrado nos 50\,\%:} é a linha da hipótese; a mesma distância para cima e
+        para baixo não exagera nem esconde diferenças.
+  \item \textbf{Sem animação por ano:} a animação e o destaque por clique funcionam mal juntos, e
+        com uma linha por distrito vêem-se os seis anos de uma vez.
+\end{itemize}
+
+Limitação conhecida: em 2025, Brooklyn (53,9\,\%) e Manhattan (52,9\,\%) estão muito próximos e os
+nomes no fim das linhas quase se tocam; o clique e o tooltip permitem distingui-los.
+
+\subsection*{Efeito no gráfico e nas conclusões}
+
+Confirmado: em cada distrito, a \% de 2020--2025 do painel 3 fica dentro do intervalo das \%
+anuais do painel 4. O que o painel 4 mostra está na frase por baixo da figura e na conclusão do
+Gráfico 4.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\linewidth]{img/11_fig4_antes.png}
+  \caption{Figura 4 interativa \textbf{antes}: três painéis.}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\linewidth]{img/11_fig4_depois.png}
+  \caption{Figura 4 interativa \textbf{depois}: com o painel da \% de vítimas mulheres por ano.}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\linewidth]{img/11_fig4_depois_clique.png}
+  \caption{Depois de clicar em Staten Island no painel 4: o distrito fica destacado nos quatro painéis.}
+\end{figure}
+
+% ==============================================================================
 % MODELO PARA NOVAS ALTERAÇÕES (copiar, numerar e preencher)
 %
 % \section{Título curto da alteração}
