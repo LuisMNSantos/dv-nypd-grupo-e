@@ -11,6 +11,7 @@
 \usepackage{float}
 \usepackage{caption}
 \usepackage{enumitem}
+\usepackage{upquote}   % plicas retas nos blocos de código (para os comandos poderem ser copiados)
 \usepackage[hidelinks]{hyperref}
 
 \definecolor{azul}{HTML}{3A6EA5}
@@ -511,8 +512,6 @@ proporção de vítimas mulheres.
   \item \emph{Seletor de ano} (\texttt{frame = ano}): a animação e o destaque por clique funcionam
         mal juntos (o destaque perde-se ao mudar de ano). O ``ao longo do tempo'' já está na
         Figura 2 interativa e no Gráfico 9; aqui as contagens por ano ficam no tooltip.
-  \item \emph{Clique que abre o detalhe dos suspeitos do distrito}: precisa de calcular dados novos
-        a cada clique, o que é o papel da app Shiny (C4).
 \end{itemize}
 
 Detalhes técnicos: a linha dos 50\,\% tem de ser passada como uma só forma
@@ -650,6 +649,166 @@ Gráfico 4.
   \includegraphics[width=\linewidth]{img/11_fig4_depois_clique.png}
   \caption{Depois de clicar em Staten Island no painel 4: o distrito fica destacado nos quatro painéis.}
 \end{figure}
+
+% ==============================================================================
+\section{App Shiny (C4)}
+
+\ficha{27 nov 2026}
+      {\texttt{R/trabalho\_vd.ipynb} (nova célula ``Dados para a app''), \texttt{app/app.R},
+       \texttt{app/dados\_app.rds}, \texttt{app/tests/testthat/test-app.R}}
+      {nenhuma figura do notebook muda; capturas novas \texttt{fig/app\_1\_inicio.png} a
+       \texttt{fig/app\_4\_robbery\_bronx.png}}
+      {o commit que acrescenta esta entrada (\texttt{git log -{}- docs/})}
+      {Grupo E}
+
+\subsection*{O que mudou}
+
+\begin{itemize}
+  \item \textbf{Dados da app:} nova célula no fim do notebook que grava \texttt{app/dados\_app.rds}
+        (7 KB) com quatro tabelas, só com contagens: \texttt{inf\_ano} (queixas por ano, infração e
+        sexo da vítima), \texttt{boro\_ano} (o mesmo por distrito), \texttt{susp\_ano} (o mesmo, também
+        por sexo do suspeito) e \texttt{ordem\_inf} (ordem das infrações da Figura 2). Mesmos filtros
+        do resto do notebook (\texttt{fm}) e as mesmas 9 infrações (\texttt{top\_inf}). A app nunca lê
+        o ficheiro de dados grande. Controlos: 108 linhas em \texttt{inf\_ano}; somando os anos dá a
+        \texttt{sex\_off} (Figura 2); harassment 2 em \texttt{boro\_ano} dá a \texttt{har\_ano}
+        (Figura 4); \texttt{susp\_ano} soma o mesmo que \texttt{boro\_ano}.
+  \item \textbf{\texttt{app/app.R}:} dois controlos numa barra lateral, \emph{Período}
+        (2020--2025 ou um ano) e \emph{Infração} (uma das 9; por omissão harassment 2). Três partes:
+        a Figura 2 para o período escolhido; a Figura 4 (três painéis: vítimas homens, vítimas
+        mulheres, \% de mulheres) para a infração e o período escolhidos; e um painel de detalhe com
+        o sexo dos suspeitos no distrito escolhido, no formato da Figura 3.
+  \item \textbf{Cliques:} clicar numa barra da Figura 2 escolhe essa infração; clicar num distrito
+        da Figura 4 destaca-o nos três painéis (os outros a 25\,\%) e abre o detalhe; duplo clique
+        limpa. O distrito escolhido mantém-se quando se muda de infração ou de período.
+  \item \textbf{Testes} (\texttt{app/tests/testthat/test-app.R}, com \texttt{shinytest2}): a app
+        arranca, responde ao período, ao clique num distrito e à troca de infração (mantendo o
+        distrito), e grava as quatro capturas em \texttt{fig/}; os números da app (Bronx 60\,\%,
+        Brooklyn 55\,\% em harassment 2) batem com o notebook.
+\end{itemize}
+
+Detalhes técnicos: a linha dos 50\,\% do painel 3 é acrescentada depois de construir o gráfico
+(o \texttt{layout(shapes = ...)} depois do \texttt{subplot()} era apagado); os painéis 1 e 2 têm o
+mesmo eixo x, com espaço para os números; os eixos estão fixos para o duplo clique não mudar as
+escalas; num duplo clique em cima de um ponto o \texttt{plotly} envia mais um clique logo a seguir,
+que a app ignora (senão o distrito voltava a ficar escolhido).
+
+\subsection*{Justificação}
+
+O que a app mostra e as figuras HTML não mostram:
+\begin{itemize}
+  \item \textbf{Os suspeitos por distrito.} A Figura 3 só existe para a cidade toda; na app vê-se se
+        o padrão (suspeitos sobretudo homens, para vítimas dos dois sexos) se repete em cada distrito.
+  \item \textbf{A Figura 4 para qualquer infração}, não só harassment 2: permite ver se o Bronx ter a
+        maior \% de mulheres é próprio de harassment 2 ou acontece noutras infrações.
+  \item \textbf{Tudo filtrado pelo mesmo período.} Escolher um ano muda as três partes ao mesmo
+        tempo; nos HTML, cada figura tem a sua forma de mostrar o tempo (seletor na Figura 2, painel
+        de linhas na Figura 4) e não se ligam entre si.
+\end{itemize}
+
+A Figura 4 da app não tem o painel de linhas do tempo: na app o tempo é o controlo \emph{Período}.
+O painel de linhas continua na Figura 4 em HTML, que é a figura do notebook. A app não substitui
+as figuras do notebook.
+
+\subsection*{Efeito no gráfico e nas conclusões}
+
+Nenhuma figura do notebook muda. Com ``2020--2025'' e harassment 2, a app mostra os mesmos valores
+das Figuras 2 e 4; somando os cinco distritos, o detalhe dá 58\,\% e 56\,\% de suspeitos homens e
+25\,\% e 21\,\% de desconhecidos, como a Figura 3 (a diferença nos totais são 4 queixas sem
+distrito).
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.9\linewidth]{img/12_app_inicio.png}
+  \caption{App Shiny ao abrir (2020--2025, harassment 2).}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.9\linewidth]{img/12_app_detalhe_bronx.png}
+  \caption{App Shiny depois de clicar no Bronx: distrito destacado e suspeitos nesse distrito.}
+\end{figure}
+
+% ==============================================================================
+\section*{Como correr a app Shiny no VS Code}
+\addcontentsline{toc}{section}{Como correr a app Shiny no VS Code}
+
+Esta secção não regista uma alteração: explica como abrir e testar a app da secção 12.
+
+\subsection*{Antes da primeira vez}
+
+\begin{itemize}
+  \item Ter o R instalado (4.6 ou mais recente) e os pacotes da app. Numa consola R:
+\begin{verbatim}
+install.packages(c("shiny", "plotly", "dplyr", "ggplot2", "scales"))
+\end{verbatim}
+  \item Confirmar que existe \texttt{app/dados\_app.rds}. Se não existir, ou se os dados ou as
+        infrações do notebook tiverem mudado, correr no notebook a última célula, ``Dados para a
+        app''. Os controlos dessa célula têm de dar \texttt{108}, \texttt{TRUE}, \texttt{TRUE},
+        \texttt{TRUE}.
+\end{itemize}
+
+\subsection*{Abrir a app}
+
+\begin{enumerate}
+  \item No VS Code, abrir a pasta do projeto (\emph{File $\to$ Open Folder}).
+  \item Abrir um terminal: \emph{Terminal $\to$ New Terminal} (abre um PowerShell na pasta do projeto).
+  \item Correr (o R não está no PATH, por isso usa-se o caminho completo):
+{\scriptsize
+\begin{verbatim}
+& "C:\Program Files\R\R-4.6.2\bin\Rscript.exe" -e "shiny::runApp('app', launch.browser = TRUE)"
+\end{verbatim}
+}
+  \item A app abre no browser e fica a correr enquanto o terminal estiver aberto. Para a parar:
+        \texttt{Ctrl+C} no terminal.
+\end{enumerate}
+
+Alternativa, com a extensão de R do VS Code: criar uma consola R (\emph{R: Create R Terminal}), na
+pasta do projeto, e escrever \texttt{shiny::runApp("app")}.
+
+O que experimentar, por esta ordem:
+\begin{enumerate}
+  \item Ao abrir (2020--2025, harassment 2): a Figura 2 é igual à estática (harassment 2 com 45\,\% e
+        55\,\%) e, no painel 3 da Figura 4, o Bronx tem 60\,\%.
+  \item Mudar o \emph{Período} para um ano: as três partes mudam; a ordem das infrações não.
+  \item Clicar numa barra da Figura 2 (por exemplo, Robbery): a \emph{Infração} e a Figura 4 mudam.
+  \item Clicar num distrito da Figura 4: fica destacado nos três painéis e aparece o detalhe dos suspeitos.
+  \item Com um distrito escolhido, mudar a infração e o período: o distrito mantém-se.
+  \item Duplo clique na Figura 4: tudo volta ao normal.
+\end{enumerate}
+
+\subsection*{Testes automáticos (opcionais)}
+
+Os testes estão em \texttt{app/tests/testthat/test-app.R} e precisam do pacote \texttt{shinytest2}
+e do Chrome instalado. No terminal do VS Code:
+{\footnotesize
+\begin{verbatim}
+& "C:\Program Files\R\R-4.6.2\bin\Rscript.exe" -e "install.packages('shinytest2')"
+$env:NOT_CRAN = "true"
+& "C:\Program Files\R\R-4.6.2\bin\Rscript.exe" -e "shinytest2::test_app('app')"
+\end{verbatim}
+}
+O resultado esperado é:
+\begin{verbatim}
+[ FAIL 0 | WARN 0 | SKIP 0 | PASS 5 ]
+\end{verbatim}
+As quatro capturas \texttt{fig/app\_1\_inicio.png} a \texttt{fig/app\_4\_robbery\_bronx.png} são
+gravadas outra vez.
+Sem a linha \texttt{\$env:NOT\_CRAN = "true"}, o teste da app é saltado (\texttt{SKIP 1}, ``On CRAN'')
+e só corre o teste dos números.
+
+Os testes não são precisos para a app funcionar. Se o grupo não os quiser, pode apagar a pasta
+\texttt{app/tests/} e as capturas \texttt{fig/app\_*.png} (as capturas usadas neste documento estão
+em \texttt{img/} e não são afetadas).
+
+\subsection*{Não correr a app dentro do notebook Jupyter}
+
+\fcolorbox{azul}{fundo}{\begin{minipage}{0.95\linewidth}
+\textbf{Atenção:} não correr \texttt{shiny::runApp()} numa célula do notebook (nem no VS Code, nem
+no Colab). A célula fica a correr sem fim (\texttt{[*]}), o kernel fica bloqueado e não corre mais
+nenhuma célula, e a app pode nem abrir (no Colab não há como a abrir no browser). Se acontecer,
+parar o kernel (\emph{Interrupt}) e abrir a app pelo terminal, como acima. O notebook só prepara os
+dados da app (última célula); a app corre-se sempre fora dele.
+\end{minipage}}
 
 % ==============================================================================
 % MODELO PARA NOVAS ALTERAÇÕES (copiar, numerar e preencher)
