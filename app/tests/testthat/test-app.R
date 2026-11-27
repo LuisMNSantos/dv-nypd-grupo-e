@@ -9,20 +9,23 @@ clica_distrito <- function(app, boro) {
 test_that("a app arranca, responde aos controlos e ao clique", {
   app <- AppDriver$new(app_dir = "../..", name = "vd", width = 1400, height = 1300)
   pasta <- normalizePath("../../../fig")                       # screenshots vão para fig/ do projeto
+  captura <- function(nome) {                                  # o get_screenshot não substitui ficheiros: apagar antes
+    f <- file.path(pasta, nome); unlink(f); app$get_screenshot(f)
+  }
   app$wait_for_idle()
-  app$get_screenshot(file.path(pasta, "app_1_inicio.png"))
+  captura("app_1_inicio.png")
 
   app$set_inputs(ano = "2021"); app$wait_for_idle()
-  app$get_screenshot(file.path(pasta, "app_2_ano_2021.png"))
+  captura("app_2_ano_2021.png")
 
   app$set_inputs(ano = "todos")
   clica_distrito(app, "Bronx")
   expect_match(app$get_value(output = "tit_det"), "Bronx")
-  app$get_screenshot(file.path(pasta, "app_3_detalhe_bronx.png"))
+  captura("app_3_detalhe_bronx.png")
 
   app$set_inputs(inf = "ROBBERY"); app$wait_for_idle()        # trocar pelo nome exato nos dados, se for outro
   expect_match(app$get_value(output = "tit_det"), "Bronx")     # o distrito mantém-se
-  app$get_screenshot(file.path(pasta, "app_4_robbery_bronx.png"))
+  captura("app_4_robbery_bronx.png")
   app$stop()
 })
 

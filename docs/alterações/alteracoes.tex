@@ -729,6 +729,72 @@ distrito).
 \end{figure}
 
 % ==============================================================================
+\section{Aspeto das figuras HTML e da app Shiny}
+
+\ficha{27 nov 2026}
+      {\texttt{R/trabalho\_vd.ipynb} (células das Figuras 2 e 4 interativas), \texttt{app/app.R},
+       \texttt{app/tests/testthat/test-app.R}}
+      {\texttt{fig/figura\_rua\_2\_infracoes\_interativa.html},
+       \texttt{fig/figura\_rua\_4\_distritos\_harassment2\_interativa.html}, app Shiny}
+      {o commit que acrescenta esta entrada (\texttt{git log -{}- docs/})}
+      {Grupo E}
+
+\subsection*{O que mudou}
+
+Só o aspeto: os dados, os gráficos (tipo, cores das séries, ordem) e as interações ficam iguais.
+
+\begin{itemize}
+  \item \textbf{Figuras HTML:} nova função \texttt{estilo\_html()}, aplicada às duas figuras: a mesma
+        letra (a do sistema) e a mesma cor de texto em títulos, eixos e anotações; título maior e um
+        pouco afastado da borda; tooltip branco com rebordo azul (na Figura 4 era azul-médio com
+        texto escuro, pouco legível). A página do HTML passa a ter fundo azul-claro, o gráfico
+        centrado numa caixa branca e um título no separador do browser. A Figura 4 passa a ter
+        tamanho fixo (1100 $\times$ 850), como a Figura 2.
+  \item \textbf{App Shiny:} tema Bootstrap 5 (\texttt{bslib}) com as cores do trabalho; título numa
+        faixa azul; barra lateral numa caixa branca, com os textos agrupados em ``Filtros'', ``Como
+        usar'' e ``Sobre os dados''; a Figura 2, a Figura 4 e o detalhe dos suspeitos cada um numa
+        caixa com o título no cabeçalho; nos gráficos, a mesma letra e o mesmo tooltip das figuras HTML.
+  \item \textbf{Teste da app:} o \texttt{get\_screenshot()} do \texttt{shinytest2} não substitui
+        ficheiros que já existem, e o teste falhava da segunda vez que se corria. Cada captura é agora
+        apagada antes de ser gravada.
+\end{itemize}
+
+\subsection*{Justificação}
+
+As duas figuras HTML tinham aspetos diferentes entre si (a Figura 2 vem de \texttt{ggplotly}, a
+Figura 4 de \texttt{plot\_ly}), e a app usava o aspeto por omissão do Shiny. Com o mesmo estilo,
+as três leem-se como partes do mesmo trabalho.
+
+\subsection*{Efeito no gráfico e nas conclusões}
+
+Nenhum nos números nem nas conclusões. Confirmado depois da mudança: o notebook corre do início ao
+fim com os mesmos controlos; o clique liga os quatro painéis da Figura 4 em HTML; na app, todos os
+testes no browser (período, clique na Figura 2, clique em cada painel da Figura 4, distrito mantido
+ao mudar de infração e período, duplo clique) e os 5 testes automáticos passam. Com a nova letra,
+o seletor da Figura 2 passa a mostrar os rótulos de todos os anos (antes faltavam 2020, 2022 e 2024).
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.48\linewidth]{img/13_fig2_antes.png}\hfill
+  \includegraphics[width=0.48\linewidth]{img/13_fig2_depois.png}
+  \caption{Figura 2 interativa, \textbf{antes} (à esquerda) e \textbf{depois} (à direita).}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.48\linewidth]{img/13_fig4_antes.png}\hfill
+  \includegraphics[width=0.48\linewidth]{img/13_fig4_depois.png}
+  \caption{Figura 4 interativa, \textbf{antes} (à esquerda) e \textbf{depois} (à direita).}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.48\linewidth]{img/13_app_antes.png}\hfill
+  \includegraphics[width=0.48\linewidth]{img/13_app_depois.png}
+  \caption{App Shiny ao abrir, \textbf{antes} (à esquerda) e \textbf{depois} (à direita).}
+\end{figure}
+
+% ==============================================================================
 \section*{Como correr a app Shiny no VS Code}
 \addcontentsline{toc}{section}{Como correr a app Shiny no VS Code}
 

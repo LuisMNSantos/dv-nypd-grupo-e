@@ -22,6 +22,37 @@ cor_texto    <- "#1F3A5F"
 num_pt   <- label_number(big.mark = " ")
 nome_inf <- function(x) tools::toTitleCase(tolower(x))
 
+# aspeto da página e dos gráficos (só aspeto: não muda dados nem interações)
+letra <- "Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"             # letra do sistema, sem descarregar nada
+tema  <- bslib::bs_theme(version = 5, primary = cor_destaque, fg = cor_texto, bg = "#FFFFFF",
+                         base_font = letra, heading_font = letra, font_scale = 0.95)
+css <- "
+  body { background: #F3F6FA; }
+  .cabecalho { background: #3A6EA5; color: white; padding: 18px 28px; margin: 0 -12px 22px; }
+  .cabecalho h1 { font-size: 1.55rem; font-weight: 600; margin: 0; }
+  .well { background: white; border: none; border-radius: 10px; box-shadow: 0 1px 8px rgba(31,58,95,.12); }
+  .lateral-titulo { text-transform: uppercase; letter-spacing: .05em; font-size: .75rem; font-weight: 700;
+                    color: #3A6EA5; margin: 14px 0 6px; }
+  .lateral-titulo:first-child { margin-top: 0; }
+  .card { border: none; border-radius: 10px; box-shadow: 0 1px 8px rgba(31,58,95,.12); margin-bottom: 22px; }
+  .card-header { background: white; font-weight: 600; color: #1F3A5F; border-bottom: 1px solid #E4E8EE; }
+  .help-block { display: block; margin-bottom: 8px; }
+  .shiny-output-error-validation { color: #5B6B80; padding: 12px 4px; }
+"
+
+# letra, tooltip e fundo comuns a todos os gráficos (recebe o gráfico já construído)
+estilo <- function(w) {
+  L <- w$x$layout
+  L$font          <- list(family = letra, color = cor_texto, size = 13)
+  L$hoverlabel    <- list(bgcolor = "white", bordercolor = cor_destaque,
+                          font = list(family = letra, color = cor_texto, size = 13))
+  L$paper_bgcolor <- "white"; L$plot_bgcolor <- "white"
+  for (ax in grep("^[xy]axis", names(L), value = TRUE)) L[[ax]]$tickfont$family <- letra
+  L$annotations   <- lapply(L$annotations, function(a) { a$font$family <- letra; a })
+  w$x$layout <- L
+  w
+}
+
 # escolhas dos controlos
 inf_h2       <- d$ordem_inf$ofns_desc[grepl("HARRASSMENT 2", d$ordem_inf$ofns_desc)]
 escolhas_inf <- setNames(rev(d$ordem_inf$ofns_desc), nome_inf(rev(d$ordem_inf$ofns_desc)))
@@ -35,24 +66,29 @@ txt_ano    <- function(ano) if (ano == "todos") "2020-2025" else ano
 # UI: o que aparece no ecrã
 # ------------------------------------------------------------------------------
 ui <- fluidPage(
-  titlePanel("Quem são as vítimas de crime de rua em Nova Iorque?"),
+  title = "Quem são as vítimas de crime de rua em Nova Iorque?",           # título do separador do browser
+  theme = tema,
+  tags$head(tags$style(HTML(css))),
+  div(class = "cabecalho", h1("Quem são as vítimas de crime de rua em Nova Iorque?")),
   sidebarLayout(
     sidebarPanel(width = 3,
+      div(class = "lateral-titulo", "Filtros"),
       selectInput("ano", "Período", escolhas_ano),
       selectInput("inf", "Infração (Figura 4 e suspeitos)", escolhas_inf, selected = inf_h2),
+      div(class = "lateral-titulo", "Como usar"),
       helpText("Clique numa barra da Figura 2 para escolher essa infração."),
       helpText("Clique num distrito da Figura 4 para o destacar e ver os suspeitos nesse distrito; duplo clique para limpar."),
-      hr(),
+      div(class = "lateral-titulo", "Sobre os dados"),
       helpText("Contagens de queixas, não risco: não há dados de população."),
       helpText(d$fonte)
     ),
     mainPanel(width = 9,
-      h4(textOutput("tit2")),
-      plotlyOutput("fig2", height = "520px"),
-      h4(textOutput("tit4")),
-      plotlyOutput("fig4", height = "380px"),
-      h4(textOutput("tit_det")),
-      plotlyOutput("detalhe", height = "260px")
+      bslib::card(bslib::card_header(textOutput("tit2", inline = TRUE)),        # cada parte numa caixa com título
+                  plotlyOutput("fig2", height = "520px")),
+      bslib::card(bslib::card_header(textOutput("tit4", inline = TRUE)),
+                  plotlyOutput("fig4", height = "380px")),
+      bslib::card(bslib::card_header(textOutput("tit_det", inline = TRUE)),
+                  plotlyOutput("detalhe", height = "260px"))
     )
   )
 )
@@ -95,7 +131,9 @@ server <- function(input, output, session) {
     ggplotly(p, tooltip = "text", source = "fig2") %>%
       layout(legend = list(orientation = "h", x = 0, y = -0.08, traceorder = "reversed")) %>%   # Homens, Mulheres (como na figura estática)
       config(displayModeBar = FALSE) %>%
-      event_register("plotly_click")
+      event_register("plotly_click") %>%
+      plotly_build() %>%
+      estilo()
   })
 
   # clicar numa barra da Figura 2 escolhe essa infração
@@ -192,7 +230,7 @@ server <- function(input, output, session) {
     fig <- plotly_build(fig)
     fig$x$layout$shapes <- list(list(type = "line", xref = "x3", yref = "y3 domain", x0 = 0.5, x1 = 0.5,
                                      y0 = 0, y1 = 1, line = list(dash = "dash", color = "grey")))
-    fig
+    estilo(fig)
   })
 
   # ---------------- Detalhe: suspeitos no distrito clicado ----------------
@@ -229,7 +267,9 @@ server <- function(input, output, session) {
       theme_minimal(base_size = 13) + theme(panel.grid = element_blank())
     ggplotly(p, tooltip = "text") %>%
       layout(legend = list(orientation = "h", x = 0, y = -0.25, traceorder = "reversed")) %>%   # Homem, Mulher, Desconhecido (como na Figura 3)
-      config(displayModeBar = FALSE)
+      config(displayModeBar = FALSE) %>%
+      plotly_build() %>%
+      estilo()
   })
 }
 
