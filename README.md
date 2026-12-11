@@ -76,44 +76,43 @@ A proposta explorava quatro tipos de local (ruas, residências, lojas *chain sto
   2. Cada tipo de espaço público tem a sua ofensa dominante e a sua hora de pico (comparar em %).
   3. Nas *chain stores*, as queixas com vítima pessoa crescem ao mesmo ritmo que os furtos contra a empresa.
 
-### Análise atual: crime de rua e vítimas (`R/trabalho_vd.ipynb`)
+### Versão do grupo (`R/codigo_final.R` + `app/app.R`)
 
-**Pergunta central:** Quem são as vítimas de crime de rua em Nova Iorque, e isto muda ao longo do tempo e pela cidade?
+O projeto junta agora as quatro partes do grupo num só script e numa só app Shiny, em inglês. Cada tipo de local tem uma cor pastel própria:
 
-- **Hipótese descartada:** os crimes de rua estão distribuídos de forma igual entre grupos de vítimas e locais (qualquer resultado a responde e, sem população, não se interpretam contagens).
-- **Hipótese testada:** os homens são a maioria das vítimas em todas as infrações de rua → **rejeitada**: são ~6 em cada 10 vítimas no total e a maioria em 8 das 9 infrações principais, mas em *Harassment 2* as mulheres são 55 %.
+| Capítulo | Cor | Gráficos (`plotly`) |
+|---|---|---|
+| 1. Residências (*Residencies*) | verde | `res_01` a `res_05`: top 4 infrações por mês, subtipos de *Petit Larceny* em dezembro, furtos de encomendas entre a Black Friday e o Natal, dentro vs. fora do edifício, distritos |
+| 2. Ruas (*Streets*) | azul | `st_01` a `st_05`: vítimas por sexo, % por sexo nas 9 infrações principais, *Harassment 2* por hora (dias úteis vs. fim de semana), por distrito e por sexo do suspeito |
+| 3. Espaços públicos (*Public Spaces*) | rosa | `pbl_01` a `pbl_05`: estações por tipo de espaço, parques com maior subida no verão, Washington Square Park (infrações, dia × período, idade da vítima) |
+| 4. Comércio (*Hospitality and Commercial Buildings*) | vermelho | `hosp_01` a `hosp_06`: queixas por tipo de loja, idade da vítima nas *chain stores*, infrações por perfil da vítima (entidade vs. pessoa), evolução anual, distritos, estações |
 
-| Figura | Conteúdo |
-|---|---|
-| `fig/figura_rua_1_sexo_vitimas.png` | Vítimas homens vs. mulheres (barras) |
-| `fig/figura_rua_2_infracoes.png` | % homens/mulheres nas 9 infrações mais frequentes (barras 100 %) |
-| `fig/figura_rua_2_infracoes_interativa.html` | Figura 2 em `plotly`, com seletor de período (total 2020-2025 e cada ano) |
-| `fig/figura_rua_3_suspeitos_harassment2.png` | *Harassment 2*: sexo do suspeito por sexo da vítima |
-| `fig/figura_rua_4_distritos_harassment2.png` | *Harassment 2*: queixas por distrito e sexo da vítima (lollipop) |
-| `fig/figura_rua_4_distritos_harassment2_interativa.html` | Figura 4 em `plotly`: três painéis (vítimas homens, vítimas mulheres, % de mulheres por distrito) e, por baixo, a % de mulheres por ano em cada distrito, todos ligados por clique; queixas por ano no tooltip |
-| `fig/figura_rua_5…8_*.png` | *Harassment 2* com suspeito homem: raça de vítimas e suspeitos por distrito (mapas de calor, opcionais) |
-| `fig/figura_rua_9_mulheres_por_ano.png` | % de vítimas mulheres por ano em cada infração da Figura 2 (linhas) |
+- **`R/codigo_final.R`** lê os dados, limpa-os (`"(null)"`/`unknown` → `NA`, remove duplicados por `cmplnt_num`, só 2020-2025), cria os 21 gráficos e grava tudo, com amostras dos dados para o mapa e os indicadores do índice, em **`app_bundle.rds`**.
+- **`app/app.R`** lê o `app_bundle.rds`. Tem um índice com os quatro capítulos e um mapa Leaflet de comparação. Dentro de cada capítulo avança-se passo a passo (botões ou setas do teclado), e clicar num elemento de um gráfico filtra os pontos do mapa ao lado. Cada capítulo termina com conclusões e sugestões.
 
-> As imagens em `fig/` são geradas pelo `ggsave()` do notebook (300 dpi). Ao correr o notebook outra vez, são substituídas mantendo os mesmos nomes.
->
-> Os `.html` são gravados com `htmlwidgets::saveWidget()`. Sem `pandoc` instalado (caso do computador), as bibliotecas JavaScript ficam em `fig/lib/`, que tem de ir no ZIP para os gráficos abrirem; com `pandoc` (Colab) cada gráfico fica num só ficheiro.
+> A versão anterior da parte das ruas (notebook `R/trabalho_vd.ipynb` e app só de ruas) está no histórico do Git. As figuras `fig/figura_rua_*` e `fig/app_*` são dessa versão; o `codigo_final.R` não grava figuras em `fig/`.
+
+### Problemas conhecidos
+
+- O mapa dos contornos dos distritos é descarregado do GitHub quando a app arranca (precisa de internet e do pacote `sf`); sem isso, o mapa aparece só com os pontos.
+- O `ggplotly()` não mostra o subtítulo nem a legenda (*caption*) dos ggplot, por isso a fonte dos dados não aparece nos gráficos da app.
 
 ### Por fazer
 
-- [ ] **C3 (27 nov):** versões interativas em `plotly` das figuras escolhidas + uma frase por figura sobre o que a interação acrescenta.
-- [ ] Juntar a proposta PPA (PDF) em `docs/`.
-- [ ] **C4 (11 dez):** app Shiny em `app/` e artigo PD (IEEE, PDF) em `docs/`.
+- [ ] **C4 (11 dez):** artigo PD (IEEE, PDF) em `docs/`.
 - [ ] Slides/screenshots da apresentação de 14 dez.
 
 ## Estrutura do repositório
 
 ```
 .
-├── R/                      scripts e notebooks (.R, .Rmd, .qmd, .ipynb)
-│   └── trabalho_vd.ipynb   análise de crime de rua (kernel R, feito no Colab)
-├── fig/                    figuras produzidas pelos scripts
-├── app/                    app Shiny (a partir do checkpoint 4)
+├── R/
+│   └── codigo_final.R      limpeza dos dados + 21 gráficos plotly → app_bundle.rds
+├── app/
+│   └── app.R               app Shiny do grupo (lê app_bundle.rds)
+├── fig/                    figuras da versão anterior (parte das ruas)
 ├── docs/
+│   ├── artigo/             parte das ruas do artigo (docx + PDF)
 │   ├── alterações/         registo de alterações (LaTeX + PDF) com justificações e capturas antes/depois
 │   ├── enunciado/          enunciado, dicionário de dados, protocolo e resumo de prazos
 │   └── feedback/checkpoint1/  feedback e classificação do PPA (fotografias)
@@ -123,16 +122,12 @@ A proposta explorava quatro tipos de local (ruas, residências, lojas *chain sto
 
 ## Como correr
 
-O notebook funciona **no computador e no Colab** sem alterações: procura os dados primeiro na pasta atual (Colab) e depois em `../data/`, e grava as figuras em `../fig/` quando essa pasta existe.
+1. Instalar o R (4.6+) e os pacotes: `install.packages(c("dplyr", "ggplot2", "scales", "stringr", "tidyr", "lubridate", "plotly", "shiny", "bslib", "leaflet", "sf"))`.
+2. Colocar `nypd_2020_2026.rds` em `data/`.
+3. Correr `R/codigo_final.R` a partir da pasta `R/` (cerca de 10 minutos). Grava `app/app_bundle.rds`; no Colab, grava `app_bundle.rds` na pasta atual.
+4. Correr a app: `shiny::runApp("app")`. Se o `app/app_bundle.rds` não existir, a app corre primeiro o `R/codigo_final.R`.
 
-**No computador (VS Code + kernel R):**
-
-1. Instalar o R (4.6+) e os pacotes: `install.packages(c("dplyr", "ggplot2", "scales", "lubridate", "plotly", "htmlwidgets", "ggrepel", "shiny", "tidyr", "IRkernel"))`.
-2. Registar o kernel R no Jupyter: `IRkernel::installspec()` (precisa do comando `jupyter` no PATH).
-3. Colocar `nypd_2020_2026.rds` em `data/`.
-4. Abrir `R/trabalho_vd.ipynb` no VS Code e escolher **Select Kernel → Jupyter Kernel → R**.
-
-**No Colab:** carregar o `.rds` para a pasta de ficheiros, como até agora.
+O `app/app_bundle.rds` é a exceção no `.gitignore` (os outros `.rds` ficam de fora), para ir no ZIP e a app abrir sem os dados grandes.
 
 ## Preparar o ZIP semanal
 

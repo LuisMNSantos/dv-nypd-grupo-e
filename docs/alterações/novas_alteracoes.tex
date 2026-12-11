@@ -1,0 +1,215 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[portuguese]{babel}
+\usepackage{lmodern}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\usepackage{float}
+\usepackage{caption}
+\usepackage{enumitem}
+\usepackage{upquote}   % plicas retas nos blocos de código (para os comandos poderem ser copiados)
+\usepackage[hidelinks]{hyperref}
+
+\definecolor{azul}{HTML}{3A6EA5}
+\definecolor{fundo}{HTML}{F3F6FA}
+
+% o babel português usa " como atalho; desligado para as aspas aparecerem no código
+\AtBeginDocument{\shorthandoff{"}}
+
+% legendas das capturas: "Captura N" (evita confusão com os números das figuras do projeto)
+\addto\captionsportuguese{\renewcommand{\figurename}{Captura}}
+
+\setlist{itemsep=2pt, topsep=4pt}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+
+% Campos de cada alteração: data, ficheiros, figuras, commit, autoria
+\newcommand{\ficha}[5]{%
+  \begin{center}
+  \colorbox{fundo}{\begin{minipage}{0.95\linewidth}\small
+  \begin{tabular}{@{}p{3.2cm}p{11.8cm}@{}}
+  \textbf{Data} & #1\\
+  \textbf{Ficheiros} & #2\\
+  \textbf{Figuras afetadas} & #3\\
+  \textbf{Commit} & #4\\
+  \textbf{Autoria} & #5\\
+  \end{tabular}
+  \end{minipage}}
+  \end{center}}
+
+\title{\color{azul}\textbf{Registo de novas alterações}\\[4pt]
+\large Visualização de Dados 2026/27 --- Projeto NYPD, Grupo E}
+\date{}
+
+\begin{document}
+\maketitle
+
+Este documento regista as alterações feitas ao projeto a partir de 11 de dezembro de 2026.
+As alterações anteriores estão em \texttt{alteracoes.pdf}, na mesma pasta.
+
+\tableofcontents
+
+% ==============================================================================
+\section{Hipótese rejeitada}
+
+\ficha{11 dez 2026}
+      {--- (ainda sem alterações ao código)}
+      {capítulo 2 (ruas): \texttt{st\_01\_sex\_total}, \texttt{st\_02\_sex\_off}}
+      {---}
+      {Grupo E (hipótese e conclusão escritas no notebook \texttt{R/trabalho\_vd.ipynb})}
+
+\subsection*{A hipótese}
+
+\begin{itemize}
+  \item \textbf{Pergunta central:} quem são as vítimas de crime de rua em Nova Iorque, e isto muda
+        ao longo do tempo e pela cidade?
+  \item \textbf{Hipótese inicial (descartada):} os crimes de rua estão distribuídos de forma igual
+        entre grupos de vítimas e locais. Foi descartada porque qualquer resultado lhe respondia e,
+        sem dados de população, as diferenças de contagem não se podem ler como maior ou menor afetação.
+  \item \textbf{Hipótese testada:} \emph{os homens são a maioria das vítimas em todas as infrações de rua}.
+        Surgiu de os gráficos exploratórios mostrarem cerca de 6 em cada 10 vítimas de rua homens.
+\end{itemize}
+
+\subsection*{Resultado (como estava no notebook)}
+
+\textbf{Rejeitada}, porque não se verifica em todas as infrações:
+
+\begin{itemize}
+  \item Entre as vítimas com sexo registado, cerca de 6 em cada 10 são homens (Gráfico 1).
+  \item Os homens são a maioria em 8 das 9 infrações principais. Em \textit{Harassment 2} as
+        mulheres são a maioria das vítimas (55\,\%) (Gráfico 2).
+  \item O corte em 9 infrações segue a quebra nas contagens. A seguir ao corte,
+        \textit{Miscellaneous Penal Law} tem 52\,\% de vítimas mulheres: se entrasse,
+        \textit{Harassment 2} deixava de ser a única infração com maioria de mulheres, mas a hipótese
+        continuava rejeitada.
+\end{itemize}
+
+\subsection*{Onde está na versão do grupo}
+
+\begin{itemize}
+  \item Os dois gráficos que testam a hipótese continuam no capítulo 2: \texttt{st\_01\_sex\_total}
+        (vítimas por sexo) e \texttt{st\_02\_sex\_off} (\% por sexo nas 9 infrações principais, com a
+        linha dos 50\,\%).
+  \item O texto da app apresenta o resultado (``\textit{Harassment 2 reverses the street gender
+        pattern}''), mas \textbf{não enuncia a hipótese nem diz que foi rejeitada}.
+  \item Os filtros do \texttt{codigo\_final.R} não são exatamente os do notebook: remove duplicados
+        por \texttt{cmplnt\_num}, exclui queixas com \texttt{report\_year} 2026 e usa a data da queixa
+        quando falta a data do incidente.
+\end{itemize}
+
+\subsection*{Confirmação dos números com os filtros novos}
+
+Os números foram calculados outra vez com a limpeza do \texttt{codigo\_final.R} (sem alterações) e
+comparados com os filtros do notebook. \textbf{O resultado da hipótese não muda}: as percentagens
+são iguais à décima e a ordem das infrações é a mesma.
+
+\begin{center}\small
+\begin{tabular}{@{}rlrrrr@{}}
+\toprule
+ & & \multicolumn{2}{c}{\textbf{Queixas}} & \multicolumn{2}{c}{\textbf{\% vítimas}}\\
+\cmidrule(lr){3-4}\cmidrule(l){5-6}
+ & \textbf{Infração} & \textbf{Notebook} & \textbf{Grupo} & \textbf{Homens} & \textbf{Mulheres}\\
+\midrule
+1 & Petit Larceny                  & 118\,842 & 118\,408 & 65,6 & 34,4\\
+2 & Assault 3 \& Related Offenses  &  86\,531 &  86\,465 & 60,5 & 39,5\\
+3 & Criminal Mischief \& Related   &  83\,101 &  83\,032 & 61,2 & 38,8\\
+4 & \textbf{Harassment 2}          &  76\,924 &  76\,837 & \textbf{45,3} & \textbf{54,7}\\
+5 & Grand Larceny                  &  74\,048 &  73\,912 & 60,8 & 39,2\\
+6 & Grand Larceny of Motor Vehicle &  59\,055 &  58\,967 & 73,1 & 26,9\\
+7 & Robbery                        &  40\,905 &  40\,893 & 76,9 & 23,1\\
+8 & Felony Assault                 &  38\,218 &  38\,197 & 74,6 & 25,4\\
+9 & Vehicle and Traffic Laws       &  33\,274 &  33\,267 & 65,9 & 34,1\\
+\midrule
+10 & \textit{Miscellaneous Penal Law} (fora do top 9) & 12\,564 & 12\,552 & 47,7 & 52,3\\
+\midrule
+ & \textbf{Todas (vítimas homem ou mulher)} & 661\,555 & 660\,506 & 62,5 & 37,5\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{itemize}
+  \item A versão do grupo tem \textbf{1\,049 queixas a menos} (0,16\,\%). Todas são queixas com
+        \texttt{report\_year} 2026: incidentes de 2020--2025 comunicados à polícia só em 2026.
+  \item Os outros dois filtros novos não mudam nada nesta base: não há \texttt{cmplnt\_num}
+        repetidos, e não entra nenhuma queixa nova por se usar a data da queixa quando falta a
+        data do incidente.
+  \item Os valores do resultado mantêm-se: cerca de 6 em cada 10 vítimas são homens (62,5\,\%);
+        os homens são a maioria em 8 das 9 infrações; em \textit{Harassment 2} as mulheres são
+        55\,\% (54,7\,\%); \textit{Miscellaneous Penal Law} tem 52\,\% de mulheres.
+  \item Só mudam os $n$ que aparecem nos gráficos: entre 7 queixas a menos (Vehicle and Traffic Laws)
+        e 434 a menos (Petit Larceny), sempre menos de 0,4\,\% de cada infração.
+\end{itemize}
+
+\subsection*{O que mudou}
+
+(a preencher)
+
+% ==============================================================================
+\section{Caminhos dos dados e do \texttt{app\_bundle.rds}}
+
+\ficha{11 dez 2026}
+      {\texttt{R/codigo\_final.R} (linha 50 e fim do script), \texttt{app/app.R} (linha 5)}
+      {nenhuma}
+      {o commit que acrescenta esta entrada (\texttt{git log -{}- docs/})}
+      {Grupo E (issue \#1)}
+
+\subsection*{O que mudou}
+
+\begin{center}\small
+\begin{tabular}{@{}p{2.6cm}p{6.2cm}p{6.2cm}@{}}
+\toprule
+ & \textbf{Antes} & \textbf{Depois}\\
+\midrule
+Dados (\texttt{codigo\_final.R})
+  & \texttt{"nypd\_2020\_2026"} ou \texttt{"../data/nypd\_2020\_2026"}
+  & \texttt{"nypd\_2020\_2026.rds"} ou \texttt{"../data/nypd\_2020\_2026.rds"}\\
+\addlinespace
+\texttt{app\_bundle.rds} (\texttt{codigo\_final.R})
+  & gravado na pasta onde o script corre
+  & gravado em \texttt{../app/} se essa pasta existir (computador); senão na pasta atual (Colab)\\
+\addlinespace
+Sem \texttt{app\_bundle.rds} (\texttt{app.R})
+  & \texttt{source("codigo\_final.R")}
+  & \texttt{source("../R/codigo\_final.R", chdir = TRUE)}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection*{Justificação}
+
+\begin{itemize}
+  \item O ficheiro de dados chama-se \texttt{nypd\_2020\_2026.rds}. Sem a extensão, o
+        \texttt{file.exists()} e o \texttt{readRDS()} não o encontravam, nem no computador nem no
+        Colab, e o script parava logo no início.
+  \item A app lê o \texttt{app\_bundle.rds} da sua própria pasta (\texttt{app/}), mas o script
+        corre em \texttt{R/} e gravava-o lá. Era preciso copiá-lo à mão.
+  \item Se o \texttt{app\_bundle.rds} faltar, a app corre o script. O script está em \texttt{R/}
+        e usa caminhos relativos a essa pasta, por isso tem de correr a partir dela
+        (\texttt{chdir = TRUE}).
+\end{itemize}
+
+\subsection*{Efeito}
+
+\begin{itemize}
+  \item O script corre do início ao fim (cerca de 10 minutos no computador) e grava
+        \texttt{app/app\_bundle.rds} (2,1\,MB). Esse ficheiro vai no ZIP (exceção no
+        \texttt{.gitignore}), por isso a app abre sem os dados grandes.
+  \item Os gráficos, os números e o texto não mudam.
+\end{itemize}
+
+% ==============================================================================
+% MODELO PARA NOVAS ALTERAÇÕES (copiar, numerar e preencher)
+%
+% \section{Título curto da alteração}
+% \ficha{data}{ficheiros alterados}{figuras afetadas}{commit}{autoria}
+% \subsection*{O que mudou}
+% \subsection*{Justificação}
+% \subsection*{Efeito no gráfico e nas conclusões}
+% figuras antes/depois em img/novas_NN_nome_antes.png e img/novas_NN_nome_depois.png
+% ==============================================================================
+
+\end{document}

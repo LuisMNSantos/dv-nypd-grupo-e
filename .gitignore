@@ -2,7 +2,7 @@
 data/*
 !data/.gitkeep
 *.rds
-!app/dados_app.rds
+!app/app_bundle.rds
 *.RData
 *.rda
 
