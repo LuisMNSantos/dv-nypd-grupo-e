@@ -1,10 +1,9 @@
 library(shiny); library(bslib); library(leaflet); library(plotly)
 library(dplyr); library(tidyr); library(lubridate); library(scales); library(stringr)
 
-if (!file.exists("app_bundle.rds")) {
-  source("../R/codigo_final.R", chdir = TRUE)   # corre em R/ e grava o app_bundle.rds em app/
-}
-bundle <- readRDS("app_bundle.rds")
+bundle_file <- Filter(file.exists, c("app_bundle.rds", "app/app_bundle.rds"))[1]
+if (is.na(bundle_file)) stop("app_bundle.rds not found. Run R/code.R once (it creates app/app_bundle.rds) and then run the app again.")
+bundle <- readRDS(bundle_file)
 
 all_plots        <- bundle$all_plots
 nypd_idx         <- bundle$nypd_idx
@@ -262,24 +261,24 @@ STORIES <- list(
   # ---------------- STREETS (Azul pastel) ----------------
   streets = list(
     S("st_01_sex_total", "1. Victims by sex",
-      "Step 1: Men account for the majority of street victims overall",
-      "Across recorded street complaints with victim sex (2020–2025), men make up the larger share. Click Men or Women to filter the map.",
-      "Next: Does every street offense follow this same gender split?",
+      "Step 1: Hypothesis rejected: men, not women, are the majority of street victims",
+      "We expected more female victims on the street, but men are 62% of complaints with victim sex recorded (2020–2025). Click Men or Women to filter the map.",
+      "Next: Is the male majority the same in every offence?",
       MP(function() fm, function(d) if_else(d$man, "Men", "Women"), st_sex_cols, "Victim sex"),
       click_filter = function(d, k) d %>% filter(if_else(man, "Men", "Women") == k)),
     
     S("st_02_sex_off", "2. Harassment 2 exception",
-      "Step 2: Harassment 2 reverses the street gender pattern",
-      "Among the top 9 street offenses, Harassment 2 is where women form the majority of recorded victims. Click any offense bar to map it.",
-      "Next: When does street Harassment 2 peak across the day?",
+      "Step 2: Harassment 2 is the exception: most victims are women",
+      "Most of the 9 most common offences have a male majority of victims; Harassment 2 is the only one with a female majority (55%). Click any offense bar to map it.",
+      "Next: At what time of day do complaints happen, and does this change at weekends?",
       MP(function() fm %>% filter(ofns_desc %in% top_inf),
          function(d) if_else(d$man, "Men", "Women"), st_sex_cols, "Victim sex"),
       click_filter = function(d, k) d %>% filter(ofns_desc == k),
       h = 470),
     
     S("st_03_har_clock", "3. Daily clock",
-      "Step 3: Weekdays follow daily routines; weekends shift later",
-      "Weekday complaints show peaks around 08:00 and early afternoon, while weekends rise later in the day. Click a line point to filter Weekdays vs. Weekend.",
+      "Step 3: Complaints follow the daytime; weekends shift later",
+      "Both curves follow the daytime and fall at night. Weekdays have more complaints per day (36.5 vs 31.5 on average), mostly from morning and afternoon; weekends have more complaints in the early hours (00h-05h). Click a line point to filter Weekdays vs. Weekend.",
       "Next: Which boroughs record the highest Harassment 2 counts?",
       MP(function() har2() %>% filter(!is.na(day_type)),
          function(d) d$day_type, st_clock_cols, "Day type"),
@@ -287,8 +286,8 @@ STORIES <- list(
     
     S("st_04_har_boro", "4. Borough distribution",
       "Step 4: Harassment 2 counts across boroughs by victim sex",
-      "Comparing male and female victim counts across boroughs highlights where street reports concentrate. Click any dot to isolate that borough.",
-      "Next: Who is recorded as the suspect in these complaints?",
+      "Brooklyn has the most complaints for both sexes, but these are raw counts: bigger boroughs have more people. Click any dot to isolate that borough.",
+      "Next: Who is recorded as the suspect?",
       MP(function() har2() %>% filter(!is.na(boro_clean)),
          function(d) if_else(d$man, "Male victims", "Female victims"),
          st_sex_cols, "Victim sex"),
@@ -296,7 +295,7 @@ STORIES <- list(
     
     S("st_05_suspect", "5. Suspect profile",
       "Step 5: Recorded suspect sex in street Harassment 2",
-      "Distribution of recorded suspect sex (male, female, or unknown) for male and female victims. Click any segment to filter the map.",
+      "Suspects are mostly men, for both male and female victims (about 56-58%); a fifth to a quarter have no recorded sex. Click any segment to filter the map.",
       "Next: Summarize the street findings and practical precautions.",
       MP(function() har2(),
          function(d) case_when(d$susp_sex == "M" ~ "Man", d$susp_sex == "F" ~ "Woman", TRUE ~ "Unknown"),

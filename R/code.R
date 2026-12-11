@@ -47,7 +47,8 @@ black_friday_date <- function(yr) {
   fourth_thu + 1
 }
 
-data_file <- if (file.exists("nypd_2020_2026.rds")) "nypd_2020_2026.rds" else "../data/nypd_2020_2026.rds"
+data_file <- Filter(file.exists, c("nypd_2020_2026.rds", "../data/nypd_2020_2026.rds", "data/nypd_2020_2026.rds"))[1]
+if (is.na(data_file)) stop("nypd_2020_2026.rds not found. Put it in the data/ folder (next to R/ and app/) or in the working directory.")
 source_caption <- "Data: NYPD Complaint Data, NYC Open Data (2020–2025)"
 study_start <- as.Date("2020-01-01")
 study_end   <- as.Date("2025-12-31")
@@ -357,7 +358,7 @@ p_st_03 <- ggplot(
   scale_y_continuous(labels = percent_format(accuracy = 0.1), expand = expansion(mult = c(0.03, 0.12))) +
   scale_colour_manual(values = c("Weekdays" = pal_pastel$blue_deep, "Weekend" = pal_pastel$blue_mid)) +
   labs(
-    title = "3. Daily rhythm of street Harassment 2: commute vs. nightlife",
+    title = "3. Street Harassment 2 follows the daytime; weekends shift later",
     subtitle = "Click a point to filter Weekdays vs. Weekend on the map",
     x = "Hour of day", y = "Share of daily complaints", colour = NULL, caption = source_caption
   ) +
@@ -1116,6 +1117,6 @@ app_bundle <- list(
   )
 )
 
-bundle_file <- if (dir.exists("../app")) "../app/app_bundle.rds" else "app_bundle.rds"   # app/ no computador, pasta atual no Colab
-saveRDS(app_bundle, bundle_file, compress = "xz")
+bundle_path <- if (dir.exists("../app")) "../app/app_bundle.rds" else "app_bundle.rds"
+saveRDS(app_bundle, bundle_path, compress = "xz")
 message("Pronto! 'app_bundle.rds' guardado com as 4 cores pastel e todos os gráficos interativos.")

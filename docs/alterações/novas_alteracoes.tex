@@ -146,7 +146,16 @@ são iguais à décima e a ordem das infrações é a mesma.
 
 \subsection*{O que mudou}
 
-(a preencher)
+\begin{itemize}
+  \item A hipótese passa a ser \emph{as mulheres são a maioria das vítimas de crime de rua}.
+        É rejeitada logo pelo primeiro gráfico (\texttt{st\_01\_sex\_total}): 62,5\,\% das vítimas
+        com sexo registado são homens.
+  \item O passo 1 do capítulo das ruas da app passa a apresentar a hipótese e a dizer que foi
+        rejeitada; o passo 2 mostra a exceção (\textit{Harassment 2}, 54,7\,\% de mulheres).
+        Ver a secção~3.
+  \item A justificação da hipótese (porque esperávamos mais vítimas mulheres) fica por escrever
+        no texto do artigo (issue \#4).
+\end{itemize}
 
 % ==============================================================================
 \section{Caminhos dos dados e do \texttt{app\_bundle.rds}}
@@ -199,6 +208,88 @@ Sem \texttt{app\_bundle.rds} (\texttt{app.R})
         \texttt{app/app\_bundle.rds} (2,1\,MB). Esse ficheiro vai no ZIP (exceção no
         \texttt{.gitignore}), por isso a app abre sem os dados grandes.
   \item Os gráficos, os números e o texto não mudam.
+\end{itemize}
+
+% ==============================================================================
+\section{Textos das ruas na app e \texttt{code.R}}
+
+\ficha{11 dez 2026}
+      {\texttt{R/codigo\_final.R} passa a \texttt{R/code.R}; \texttt{app/app.R}; \texttt{app/app\_bundle.rds}}
+      {capítulo 2 (ruas): textos dos passos 1 a 5; título do gráfico \texttt{st\_03\_har\_clock}}
+      {o commit que acrescenta esta entrada (\texttt{git log -{}- docs/})}
+      {Grupo E}
+
+\subsection*{O que mudou}
+
+\begin{itemize}
+  \item O script passa a chamar-se \texttt{R/code.R}, o nome usado pelo grupo. Procura os dados
+        também em \texttt{data/} e, se não os encontrar, para com uma mensagem a dizer onde pôr o
+        ficheiro.
+  \item A app procura o \texttt{app\_bundle.rds} em \texttt{app/} ou na pasta de onde corre. Se não
+        o encontrar, para com uma mensagem a pedir para correr primeiro o \texttt{R/code.R} (deixa de
+        correr o script sozinha, o que demorava cerca de 10 minutos sem aviso).
+  \item Títulos dos passos das ruas:
+\end{itemize}
+
+\begin{center}\small
+\begin{tabular}{@{}lp{6.4cm}p{6.4cm}@{}}
+\toprule
+\textbf{Passo} & \textbf{Antes} & \textbf{Depois}\\
+\midrule
+1 & Men account for the majority of street victims overall
+  & Hypothesis rejected: men, not women, are the majority of street victims\\
+\addlinespace
+2 & Harassment 2 reverses the street gender pattern
+  & Harassment 2 is the exception: most victims are women\\
+\addlinespace
+3 & Weekdays follow daily routines; weekends shift later
+  & Complaints follow the daytime; weekends shift later\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Os textos por baixo dos títulos dos passos 1 a 5 passam a ter os números de cada gráfico, e o
+título do gráfico \texttt{st\_03\_har\_clock} acompanha o do passo 3.
+
+\subsection*{Justificação}
+
+\begin{itemize}
+  \item A história do capítulo passa a começar pela hipótese e pela sua rejeição.
+  \item Os textos antigos não tinham números; os novos dizem o que o leitor deve ver em cada
+        gráfico.
+  \item O passo 4 passa a lembrar que são contagens: os distritos maiores têm mais queixas por
+        terem mais gente.
+\end{itemize}
+
+\subsection*{Confirmação dos números dos textos novos}
+
+Todos os números citados foram calculados outra vez com a limpeza do \texttt{code.R}:
+
+\begin{center}\small
+\begin{tabular}{@{}lp{5.6cm}p{6.2cm}@{}}
+\toprule
+\textbf{Passo} & \textbf{No texto} & \textbf{Calculado}\\
+\midrule
+1 & 62\,\% das vítimas são homens & 62,5\,\%\\
+2 & \textit{Harassment 2}: 55\,\% mulheres & 54,7\,\%\\
+3 & 36,5 contra 31,5 queixas por dia & 36,5 (dias úteis) e 31,5 (fim de semana)\\
+3 & mais queixas de madrugada (00h--05h) ao fim de semana
+  & 4,6 por dia contra 2,7 (14,6\,\% contra 7,4\,\% das queixas)\\
+4 & Brooklyn com mais queixas & 23\,411 (1.º), depois Queens, Manhattan, Bronx, Staten Island\\
+5 & suspeitos homens em 56--58\,\%; sexo desconhecido em 1/5 a 1/4
+  & 55,8\,\% e 57,6\,\%; 20,9\,\% e 25,4\,\%\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\textbf{Cuidado com a hora:} a hora 12h tem 5,8\,\% das queixas de \textit{Harassment 2}, acima da
+média de 4,2\,\% por hora. Pode ser, em parte, hora desconhecida registada como 12:00.
+
+\subsection*{Efeito}
+
+\begin{itemize}
+  \item Os gráficos e os números não mudam; o \texttt{app\_bundle.rds} foi gerado outra vez para
+        levar o título novo do \texttt{st\_03\_har\_clock}.
 \end{itemize}
 
 % ==============================================================================

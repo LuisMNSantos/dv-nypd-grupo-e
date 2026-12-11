@@ -76,7 +76,7 @@ A proposta explorava quatro tipos de local (ruas, residências, lojas *chain sto
   2. Cada tipo de espaço público tem a sua ofensa dominante e a sua hora de pico (comparar em %).
   3. Nas *chain stores*, as queixas com vítima pessoa crescem ao mesmo ritmo que os furtos contra a empresa.
 
-### Versão do grupo (`R/codigo_final.R` + `app/app.R`)
+### Versão do grupo (`R/code.R` + `app/app.R`)
 
 O projeto junta agora as quatro partes do grupo num só script e numa só app Shiny, em inglês. Cada tipo de local tem uma cor pastel própria:
 
@@ -87,10 +87,10 @@ O projeto junta agora as quatro partes do grupo num só script e numa só app Sh
 | 3. Espaços públicos (*Public Spaces*) | rosa | `pbl_01` a `pbl_05`: estações por tipo de espaço, parques com maior subida no verão, Washington Square Park (infrações, dia × período, idade da vítima) |
 | 4. Comércio (*Hospitality and Commercial Buildings*) | vermelho | `hosp_01` a `hosp_06`: queixas por tipo de loja, idade da vítima nas *chain stores*, infrações por perfil da vítima (entidade vs. pessoa), evolução anual, distritos, estações |
 
-- **`R/codigo_final.R`** lê os dados, limpa-os (`"(null)"`/`unknown` → `NA`, remove duplicados por `cmplnt_num`, só 2020-2025), cria os 21 gráficos e grava tudo, com amostras dos dados para o mapa e os indicadores do índice, em **`app_bundle.rds`**.
+- **`R/code.R`** lê os dados, limpa-os (`"(null)"`/`unknown` → `NA`, remove duplicados por `cmplnt_num`, só 2020-2025), cria os 21 gráficos e grava tudo, com amostras dos dados para o mapa e os indicadores do índice, em **`app_bundle.rds`**.
 - **`app/app.R`** lê o `app_bundle.rds`. Tem um índice com os quatro capítulos e um mapa Leaflet de comparação. Dentro de cada capítulo avança-se passo a passo (botões ou setas do teclado), e clicar num elemento de um gráfico filtra os pontos do mapa ao lado. Cada capítulo termina com conclusões e sugestões.
 
-> A versão anterior da parte das ruas (notebook `R/trabalho_vd.ipynb` e app só de ruas) está no histórico do Git. As figuras `fig/figura_rua_*` e `fig/app_*` são dessa versão; o `codigo_final.R` não grava figuras em `fig/`.
+> A versão anterior da parte das ruas (notebook `R/trabalho_vd.ipynb` e app só de ruas) está no histórico do Git. As figuras `fig/figura_rua_*` e `fig/app_*` são dessa versão; o `code.R` não grava figuras em `fig/`.
 
 ### Problemas conhecidos
 
@@ -107,7 +107,7 @@ O projeto junta agora as quatro partes do grupo num só script e numa só app Sh
 ```
 .
 ├── R/
-│   └── codigo_final.R      limpeza dos dados + 21 gráficos plotly → app_bundle.rds
+│   └── code.R              limpeza dos dados + 21 gráficos plotly → app_bundle.rds
 ├── app/
 │   └── app.R               app Shiny do grupo (lê app_bundle.rds)
 ├── fig/                    figuras da versão anterior (parte das ruas)
@@ -124,8 +124,8 @@ O projeto junta agora as quatro partes do grupo num só script e numa só app Sh
 
 1. Instalar o R (4.6+) e os pacotes: `install.packages(c("dplyr", "ggplot2", "scales", "stringr", "tidyr", "lubridate", "plotly", "shiny", "bslib", "leaflet", "sf"))`.
 2. Colocar `nypd_2020_2026.rds` em `data/`.
-3. Correr `R/codigo_final.R` a partir da pasta `R/` (cerca de 10 minutos). Grava `app/app_bundle.rds`; no Colab, grava `app_bundle.rds` na pasta atual.
-4. Correr a app: `shiny::runApp("app")`. Se o `app/app_bundle.rds` não existir, a app corre primeiro o `R/codigo_final.R`.
+3. Correr `R/code.R` a partir da pasta `R/` (cerca de 10 minutos). Grava `app/app_bundle.rds`; no Colab, grava `app_bundle.rds` na pasta atual.
+4. Correr a app: `shiny::runApp("app")`. A app procura o `app_bundle.rds` em `app/` (ou na pasta de onde corre); se não o encontrar, para com uma mensagem a pedir para correr primeiro o `R/code.R`.
 
 O `app/app_bundle.rds` é a exceção no `.gitignore` (os outros `.rds` ficam de fora), para ir no ZIP e a app abrir sem os dados grandes.
 
