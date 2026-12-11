@@ -87,15 +87,15 @@ O projeto junta agora as quatro partes do grupo num só script e numa só app Sh
 | 3. Espaços públicos (*Public Spaces*) | rosa | `pbl_01` a `pbl_05`: estações por tipo de espaço, parques com maior subida no verão, Washington Square Park (infrações, dia × período, idade da vítima) |
 | 4. Comércio (*Hospitality and Commercial Buildings*) | vermelho | `hosp_01` a `hosp_06`: queixas por tipo de loja, idade da vítima nas *chain stores*, infrações por perfil da vítima (entidade vs. pessoa), evolução anual, distritos, estações |
 
-- **`R/code.R`** lê os dados, limpa-os (`"(null)"`/`unknown` → `NA`, remove duplicados por `cmplnt_num`, só 2020-2025), cria os 21 gráficos e grava tudo, com amostras dos dados para o mapa e os indicadores do índice, em **`app_bundle.rds`**.
+- **`R/code.R`** lê os dados (só as 15 colunas usadas, das 39 do ficheiro), limpa-os (`"(null)"`/`unknown` → `NA`, remove duplicados por `cmplnt_num`, só 2020-2025), cria os 21 gráficos e grava tudo, com amostras dos dados para o mapa e os indicadores do índice, em **`app_bundle.rds`**. Com `GUARDAR_FIGURAS <- TRUE` (no topo) grava também um PNG de cada gráfico em `fig/`.
+- **`R/code.ipynb`** é o mesmo código em células, para o Colab, com uma célula por gráfico. É gerado a partir do `code.R` com `R/gerar_colab.R`: **não editar o `.ipynb` à mão**; mudar o `code.R` e correr `Rscript gerar_colab.R` dentro de `R/`.
 - **`app/app.R`** lê o `app_bundle.rds`. Tem um índice com os quatro capítulos e um mapa Leaflet de comparação. Dentro de cada capítulo avança-se passo a passo (botões ou setas do teclado), e clicar num elemento de um gráfico filtra os pontos do mapa ao lado. Cada capítulo termina com conclusões e sugestões.
 
-> A versão anterior da parte das ruas (notebook `R/trabalho_vd.ipynb` e app só de ruas) está no histórico do Git. As figuras `fig/figura_rua_*` e `fig/app_*` são dessa versão; o `code.R` não grava figuras em `fig/`.
+> A versão anterior da parte das ruas (notebook `R/trabalho_vd.ipynb` e app só de ruas) está no histórico do Git. As figuras `fig/figura_rua_*` e `fig/app_*` são dessa versão.
 
-### Problemas conhecidos
+### Notas
 
-- O mapa dos contornos dos distritos é descarregado do GitHub quando a app arranca (precisa de internet e do pacote `sf`); sem isso, o mapa aparece só com os pontos.
-- O `ggplotly()` não mostra o subtítulo nem a legenda (*caption*) dos ggplot, por isso a fonte dos dados não aparece nos gráficos da app.
+- Os contornos dos distritos do mapa estão em `app/boroughs.geojson` (fonte: github.com/dwillis/nyc-maps, simplificados), por isso aparecem mesmo sem internet. O fundo do mapa (ruas, da Esri) continua a precisar de internet. O primeiro capítulo de cada sessão pode demorar uns segundos a abrir.
 
 ### Por fazer
 
@@ -107,9 +107,12 @@ O projeto junta agora as quatro partes do grupo num só script e numa só app Sh
 ```
 .
 ├── R/
-│   └── code.R              limpeza dos dados + 21 gráficos plotly → app_bundle.rds
+│   ├── code.R              limpeza dos dados + 21 gráficos plotly → app_bundle.rds
+│   ├── code.ipynb          o mesmo código em células, para o Colab (gerado)
+│   └── gerar_colab.R       gera o code.ipynb a partir do code.R
 ├── app/
-│   └── app.R               app Shiny do grupo (lê app_bundle.rds)
+│   ├── app.R               app Shiny do grupo (lê app_bundle.rds)
+│   └── boroughs.geojson    contornos dos distritos para o mapa
 ├── fig/                    figuras da versão anterior (parte das ruas)
 ├── docs/
 │   ├── artigo/             parte das ruas do artigo (docx + PDF)
@@ -125,6 +128,7 @@ O projeto junta agora as quatro partes do grupo num só script e numa só app Sh
 1. Instalar o R (4.6+) e os pacotes: `install.packages(c("dplyr", "ggplot2", "scales", "stringr", "tidyr", "lubridate", "plotly", "shiny", "bslib", "leaflet", "sf"))`.
 2. Colocar `nypd_2020_2026.rds` em `data/`.
 3. Correr `R/code.R` a partir da pasta `R/` (cerca de 10 minutos). Grava `app/app_bundle.rds`; no Colab, grava `app_bundle.rds` na pasta atual.
+   **No Colab:** abrir `R/code.ipynb`, escolher o runtime R, carregar `nypd_2020_2026.rds` para a pasta de ficheiros e correr tudo (as instruções estão no topo do notebook).
 4. Correr a app: `shiny::runApp("app")`. A app procura o `app_bundle.rds` em `app/` (ou na pasta de onde corre); se não o encontrar, para com uma mensagem a pedir para correr primeiro o `R/code.R`.
 
 O `app/app_bundle.rds` é a exceção no `.gitignore` (os outros `.rds` ficam de fora), para ir no ZIP e a app abrir sem os dados grandes.

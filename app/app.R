@@ -98,8 +98,15 @@ resolve_cols <- function(grp, cols, pal) {
   setNames(colorRampPalette(c(pal$light, pal$dark))(max(length(lv), 2))[seq_along(lv)], lv)
 }
 
+# fonte dos dados (texto pedido pela UC), mostrada nos mapas e no gráfico do índice
+SOURCE_TXT <- "Data: NYPD Complaint Data, NYC Open Data (complaints reported from January 2020 to June 2026)"
+
+# contornos dos distritos: ficheiro local em app/ (funciona sem internet); se não existir, lê do GitHub
+# (fonte: github.com/dwillis/nyc-maps, boroughs.geojson)
+boro_src <- if (file.exists("boroughs.geojson")) "boroughs.geojson" else
+  "https://raw.githubusercontent.com/dwillis/nyc-maps/master/boroughs.geojson"
 boro_sf <- tryCatch({
-  b <- sf::st_read("https://raw.githubusercontent.com/dwillis/nyc-maps/master/boroughs.geojson", quiet = TRUE)
+  b <- sf::st_read(boro_src, quiet = TRUE)
   b <- sf::st_simplify(sf::st_transform(b, 4326), dTolerance = 0.001, preserveTopology = TRUE)
   b$boro_label <- tools::toTitleCase(tolower(as.character(b$BoroName)))
   b
@@ -109,7 +116,9 @@ make_map <- function(df, groups, cols, border, legend, budget = 3500, view = NUL
   vw <- if (is.null(view)) list(lng = -73.96, lat = 40.72, zoom = 10) else view
   m <- leaflet(options = leafletOptions(preferCanvas = TRUE)) %>%
     addProviderTiles(providers$Esri.WorldGrayCanvas) %>%
-    setView(lng = vw$lng, lat = vw$lat, zoom = vw$zoom)
+    setView(lng = vw$lng, lat = vw$lat, zoom = vw$zoom) %>%
+    addControl(html = paste0("<span style='font-size:10px;color:#5A6B7C;'>", SOURCE_TXT, "</span>"),
+               position = "bottomleft")
   
   if (!is.null(boro_sf)) {
     m <- m %>% addPolygons(
@@ -153,7 +162,9 @@ p_groups_fixed <- ggplot(idx_summary, aes(x = reorder(crime_space, total), y = t
         panel.border = element_rect(colour = "#DCE3EA", fill = NA))
 
 fig_index <- ggplotly(p_groups_fixed, tooltip = "text", source = "groups") %>%
-  layout(margin = list(l = 190, r = 20, t = 40, b = 40), clickmode = "event") %>%
+  layout(margin = list(l = 190, r = 20, t = 40, b = 55), clickmode = "event") %>%
+  add_annotations(text = SOURCE_TXT, showarrow = FALSE, xref = "paper", yref = "paper", x = 1, y = 0,
+                  xanchor = "right", yanchor = "top", yshift = -35, font = list(size = 9, color = "#5A6B7C")) %>%
   config(displaylogo = FALSE, responsive = TRUE, modeBarButtonsToRemove = c("lasso2d", "select2d")) %>%
   plotly::event_register("plotly_click")
 

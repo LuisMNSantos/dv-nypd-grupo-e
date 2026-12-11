@@ -293,6 +293,109 @@ média de 4,2\,\% por hora. Pode ser, em parte, hora desconhecida registada como
 \end{itemize}
 
 % ==============================================================================
+\section{Fonte dos dados, subtítulos e títulos nos gráficos interativos}
+
+\ficha{11 dez 2026}
+      {\texttt{R/code.R} (função \texttt{to\_pastel\_plotly} e texto da fonte), \texttt{app/app.R} (mapas e gráfico do índice)}
+      {os 21 gráficos da app, o gráfico do índice e os mapas}
+      {o commit que acrescenta esta entrada (\texttt{git log -{}- docs/})}
+      {Grupo E (issue \#8)}
+
+\subsection*{O que mudou}
+
+\begin{itemize}
+  \item \textbf{Fonte dos dados} em todos os gráficos interativos (nota no fundo de cada um), no
+        gráfico do índice e no canto dos mapas, com o texto pedido pela UC:
+        \emph{Data: NYPD Complaint Data, NYC Open Data (complaints reported from January 2020 to June 2026)}.
+        Antes o texto era \emph{(2020--2025)} e não aparecia em nenhum gráfico da app.
+  \item \textbf{Subtítulos} (as instruções ``Click\ldots'') passam a aparecer por baixo do título.
+  \item \textbf{Títulos longos} passam a duas linhas (antes ficavam cortados, por exemplo o do
+        \texttt{st\_02\_sex\_off}).
+  \item A legenda fica sempre no fundo do gráfico, por baixo da fonte, qualquer que seja a altura
+        do gráfico; nos gráficos sem legenda no ggplot, o plotly deixa de a mostrar.
+  \item Os contornos dos distritos ficam guardados em \texttt{app/boroughs.geojson} (315\,KB): o
+        mesmo ficheiro que a app descarregava do GitHub (\texttt{github.com/dwillis/nyc-maps}),
+        simplificado com tolerância de cerca de 5\,m e coordenadas com 5 casas decimais. A app lê o
+        ficheiro local e só usa o GitHub se ele faltar.
+\end{itemize}
+
+\subsection*{Justificação}
+
+\begin{itemize}
+  \item A UC pede a fonte em todas as figuras. O \texttt{ggplotly()} ignora o subtítulo e a
+        legenda (\emph{caption}) do ggplot, por isso a fonte e as instruções de clique estavam no
+        código mas não chegavam à app.
+  \item Na apresentação pode não haver internet; com o ficheiro local o mapa mostra os distritos e
+        os pontos na mesma (só o fundo do mapa, com as ruas, precisa de internet).
+\end{itemize}
+
+\subsection*{Efeito}
+
+\begin{itemize}
+  \item Só muda o aspeto dos gráficos: os dados e os números são os mesmos (ver a secção~5).
+  \item A app foi percorrida no browser: os 25 passos dos quatro capítulos mostram o gráfico (ou as
+        conclusões) sem erros, os 21 gráficos e o do índice têm a fonte, e os mapas mostram a fonte
+        e os contornos dos distritos lidos do ficheiro local.
+\end{itemize}
+
+% ==============================================================================
+\section{Código para o Colab e só as colunas usadas}
+
+\ficha{11 dez 2026}
+      {\texttt{R/code.R}; novos \texttt{R/code.ipynb} e \texttt{R/gerar\_colab.R}}
+      {nenhuma (opção para gravar os gráficos em PNG)}
+      {o commit que acrescenta esta entrada (\texttt{git log -{}- docs/})}
+      {Grupo E (issue \#2)}
+
+\subsection*{O que mudou}
+
+\begin{itemize}
+  \item O \texttt{code.R} passa a ler \textbf{só as 15 colunas que usa}, das 39 do ficheiro:
+        \texttt{cmplnt\_num}, \texttt{report\_year}, \texttt{occurred\_on}, \texttt{reported\_on},
+        \texttt{hour}, \texttt{prem\_typ\_desc}, \texttt{ofns\_desc}, \texttt{pd\_desc},
+        \texttt{boro\_nm}, \texttt{parks\_nm}, \texttt{vic\_sex}, \texttt{susp\_sex},
+        \texttt{vic\_age\_group}, \texttt{latitude} e \texttt{longitude}.
+  \item Saem do código:
+        \begin{itemize}
+          \item \texttt{cmplnt\_fr\_dt} e \texttt{rpt\_dt}: são iguais a \texttt{occurred\_on} e
+                \texttt{reported\_on} em todas as linhas (verificado), que já vêm em formato data;
+          \item \texttt{cmplnt\_fr\_tm} e a função \texttt{parse\_hour\_clean}: só serviam se faltasse
+                \texttt{hour}, que nunca falta;
+          \item 8 nomes alternativos de latitude e longitude que não existem no ficheiro, e a função
+                que os procurava (\texttt{find\_col});
+          \item a variável \texttt{month\_lbl}, calculada mas nunca usada.
+        \end{itemize}
+  \item Nova opção no topo, \texttt{GUARDAR\_FIGURAS}: com \texttt{TRUE} grava um PNG de cada gráfico
+        (a versão ggplot, com subtítulo e fonte) em \texttt{fig/}, ou na pasta atual no Colab; com
+        \texttt{FALSE} não grava imagens. Assim há as duas versões pedidas no mesmo código.
+  \item \texttt{R/code.ipynb}: o mesmo código em células para o Colab (uma por capítulo, mais uma
+        célula por gráfico para o ver com as interações), com as instruções no topo. É gerado a
+        partir do \texttt{code.R} por \texttt{R/gerar\_colab.R}, que confirma que o código das células
+        é igual ao do \texttt{code.R}.
+\end{itemize}
+
+\subsection*{Justificação}
+
+\begin{itemize}
+  \item Colunas e código que não se usam tornam o código mais difícil de seguir e de corrigir no
+        Colab, e ocupam memória.
+  \item Gerar o notebook a partir do \texttt{code.R} evita ter duas cópias do código a ficarem
+        diferentes.
+\end{itemize}
+
+\subsection*{Efeito}
+
+\begin{itemize}
+  \item O \texttt{app\_bundle.rds} gerado com o código novo foi comparado com o anterior:
+        \textbf{os dados da app são iguais} (as cinco tabelas do mapa, coluna a coluna, os totais e
+        os indicadores do índice) e \textbf{os 21 gráficos têm os mesmos valores} em todos os traços.
+        Só mudam os títulos, os subtítulos e a fonte (secção~4).
+  \item Com \texttt{GUARDAR\_FIGURAS <- TRUE}, o script grava os 21 PNG sem erros.
+  \item O \texttt{code.ipynb} não foi corrido neste computador (não tem Jupyter); o código das
+        células é o mesmo do \texttt{code.R}, que corre sem erros.
+\end{itemize}
+
+% ==============================================================================
 % MODELO PARA NOVAS ALTERAÇÕES (copiar, numerar e preencher)
 %
 % \section{Título curto da alteração}

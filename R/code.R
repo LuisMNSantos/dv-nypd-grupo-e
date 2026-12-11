@@ -1,6 +1,12 @@
 # ==============================================================================
-# codigo_final.R — 4 Cores Pastel Estritas + Todos os Gráficos Interativos
+# code.R — 4 Cores Pastel Estritas + Todos os Gráficos Interativos
 # ==============================================================================
+# Lê data/nypd_2020_2026.rds (ou o ficheiro na pasta atual, no Colab), cria os 21 gráficos
+# plotly e grava app/app_bundle.rds (ou app_bundle.rds na pasta atual, no Colab).
+
+# TRUE: grava também cada gráfico em PNG (ggplot estático, com subtítulo e fonte) em fig/
+#       (ou na pasta atual, no Colab). FALSE: não grava imagens.
+GUARDAR_FIGURAS <- FALSE
 
 library(ggplot2)
 library(dplyr)
@@ -20,25 +26,6 @@ to_atomic_chr <- function(x) {
   }
 }
 
-parse_hour_clean <- function(x) {
-  if (is.numeric(x)) {
-    h <- as.integer(x)
-    return(if_else(!is.na(h) & h >= 0L & h <= 23L, h, NA_integer_))
-  }
-  s <- str_trim(as.character(x))
-  hh <- suppressWarnings(as.integer(str_extract(s, "^\\d{1,2}(?=:)")))
-  need_pad <- is.na(hh) & str_detect(s, "^\\d{3,4}$")
-  if (any(need_pad, na.rm = TRUE)) {
-    s_pad <- str_pad(s[need_pad], width = 4, side = "left", pad = "0")
-    hh[need_pad] <- suppressWarnings(as.integer(substr(s_pad, 1, 2)))
-  }
-  need_num <- is.na(hh) & str_detect(s, "^\\d{1,2}$")
-  if (any(need_num, na.rm = TRUE)) {
-    hh[need_num] <- suppressWarnings(as.integer(s[need_num]))
-  }
-  if_else(!is.na(hh) & hh >= 0L & hh <= 23L, hh, NA_integer_)
-}
-
 black_friday_date <- function(yr) {
   nov_1 <- as.Date(sprintf("%d-11-01", yr))
   wday_nov1 <- as.integer(format(nov_1, "%u"))
@@ -49,7 +36,8 @@ black_friday_date <- function(yr) {
 
 data_file <- Filter(file.exists, c("nypd_2020_2026.rds", "../data/nypd_2020_2026.rds", "data/nypd_2020_2026.rds"))[1]
 if (is.na(data_file)) stop("nypd_2020_2026.rds not found. Put it in the data/ folder (next to R/ and app/) or in the working directory.")
-source_caption <- "Data: NYPD Complaint Data, NYC Open Data (2020–2025)"
+fig_dir <- if (dir.exists("../fig")) "../fig/" else ""   # onde gravar os PNG, se GUARDAR_FIGURAS = TRUE
+source_caption <- "Data: NYPD Complaint Data, NYC Open Data (complaints reported from January 2020 to June 2026)"   # texto pedido pela UC
 study_start <- as.Date("2020-01-01")
 study_end   <- as.Date("2025-12-31")
 num_fmt     <- label_number(big.mark = " ")
@@ -137,8 +125,25 @@ theme_pastel <- function(base_size = 11.5) {
 }
 
 to_pastel_plotly <- function(p, source_id = NULL, legend_bottom = TRUE) {
+  # o ggplotly não mostra o subtítulo nem a legenda (caption) do ggplot:
+  # o subtítulo vai para o título e a fonte dos dados para uma nota por baixo do gráfico
+  tit_linhas <- str_wrap(p$labels$title, width = 60)               # títulos longos em duas linhas
+  n_linhas   <- length(strsplit(tit_linhas, "\n")[[1]])
+  titulo <- paste0("<b>", gsub("\n", "<br>", tit_linhas), "</b>",
+                   if (!is.null(p$labels$subtitle))
+                     paste0("<br><span style='font-size:11px;color:", pal_pastel$muted, "'>", p$labels$subtitle, "</span>"))
+  tem_facetas <- !inherits(p$facet, "FacetNull")                    # os rótulos das facetas ficam por cima do gráfico
+  # o plotly ancora a 1.ª linha do título; as outras (2.ª linha e subtítulo) descem a partir dela,
+  # por isso o espaço por baixo do título conta com elas
+  pad_tit <- (if (tem_facetas) 30 else 10) + 20 * (n_linhas - 1) + (if (!is.null(p$labels$subtitle)) 16 else 0)
+  m_top   <- pad_tit + 30
+  m_bot <- if (legend_bottom) 115 else 80
+
   plt <- ggplotly(p, tooltip = "text", source = source_id) %>%
     layout(
+      title = list(text = titulo, x = 0.01, xanchor = "left", xref = "container",   # desde a margem esquerda da figura
+                   y = 1, yanchor = "bottom", yref = "paper", pad = list(b = pad_tit),   # logo acima do gráfico
+                   font = list(size = 15, color = pal_pastel$ink)),
       hoverlabel = list(
         bgcolor = "#FFFFFF",
         bordercolor = "#DCE3EA",
@@ -147,7 +152,13 @@ to_pastel_plotly <- function(p, source_id = NULL, legend_bottom = TRUE) {
       paper_bgcolor = "rgba(0,0,0,0)",
       plot_bgcolor  = "rgba(0,0,0,0)",
       clickmode = "event",
-      margin = list(t = 65, b = if (legend_bottom) 70 else 45, l = 15, r = 15)
+      margin = list(t = m_top, b = m_bot, l = 15, r = 15)
+    ) %>%
+    add_annotations(
+      text = p$labels$caption, showarrow = FALSE,
+      xref = "paper", yref = "paper", x = 1, y = 0, xanchor = "right", yanchor = "top",
+      yshift = -(m_bot - if (legend_bottom) 44 else 24),               # no fundo, por cima da legenda
+      font = list(size = 10, color = pal_pastel$muted)
     ) %>%
     config(
       displaylogo = FALSE,
@@ -157,11 +168,17 @@ to_pastel_plotly <- function(p, source_id = NULL, legend_bottom = TRUE) {
   
   if (legend_bottom) {
     plt <- plt %>% layout(
-      legend = list(orientation = "h", x = 0.5, xanchor = "center", y = -0.22, yanchor = "top")
+      legend = list(orientation = "h", x = 0.5, xanchor = "center",
+                    yref = "container", y = 0, yanchor = "bottom")   # no fundo da figura, qualquer que seja a altura
     )
+  } else {
+    plt <- plt %>% layout(showlegend = FALSE)   # estes gráficos não têm legenda no ggplot (o ggplotly mostrava-a na mesma)
   }
   if (!is.null(source_id)) {
     plt <- plotly::event_register(plt, "plotly_click")
+  }
+  if (GUARDAR_FIGURAS && !is.null(source_id)) {          # versão estática, com subtítulo e fonte
+    ggsave(paste0(fig_dir, source_id, ".png"), p, width = 9, height = 5.5, dpi = 300)
   }
   plt
 }
@@ -171,14 +188,13 @@ to_pastel_plotly <- function(p, source_id = NULL, legend_bottom = TRUE) {
 # ------------------------------------------------------------------------------
 nypd_raw <- as.data.frame(readRDS(data_file))
 
-keep_cols <- intersect(
-  names(nypd_raw),
-  c(
-    "cmplnt_num", "report_year", "cmplnt_fr_dt", "occurred_on", "reported_on",
-    "rpt_dt", "hour", "cmplnt_fr_tm", "prem_typ_desc", "ofns_desc", "pd_desc",
-    "boro_nm", "parks_nm", "vic_sex", "susp_sex", "vic_age_group",
-    "latitude", "lat", "y_lat", "lat_dd", "longitude", "lon", "lng", "long", "x_lon", "lon_dd"
-  )
+# só as 15 colunas que os gráficos e a app usam (o ficheiro tem 39)
+# - datas: occurred_on e reported_on (iguais a cmplnt_fr_dt e rpt_dt, mas já em formato Date)
+# - hora: hour (já é um número de 0 a 23, sem valores em falta)
+keep_cols <- c(
+  "cmplnt_num", "report_year", "occurred_on", "reported_on", "hour",
+  "prem_typ_desc", "ofns_desc", "pd_desc", "boro_nm", "parks_nm",
+  "vic_sex", "susp_sex", "vic_age_group", "latitude", "longitude"
 )
 
 nypd <- nypd_raw[, keep_cols, drop = FALSE] %>%
@@ -194,17 +210,6 @@ nypd <- nypd_raw[, keep_cols, drop = FALSE] %>%
 
 rm(nypd_raw); gc()
 
-ev_chr <- dplyr::coalesce(
-  if ("cmplnt_fr_dt" %in% names(nypd)) as.character(nypd$cmplnt_fr_dt) else rep(NA_character_, nrow(nypd)),
-  if ("occurred_on"  %in% names(nypd)) as.character(nypd$occurred_on)  else rep(NA_character_, nrow(nypd)),
-  if ("reported_on"  %in% names(nypd)) as.character(nypd$reported_on)  else rep(NA_character_, nrow(nypd))
-)
-
-rp_chr <- dplyr::coalesce(
-  if ("rpt_dt"      %in% names(nypd)) as.character(nypd$rpt_dt)      else rep(NA_character_, nrow(nypd)),
-  if ("reported_on" %in% names(nypd)) as.character(nypd$reported_on) else rep(NA_character_, nrow(nypd))
-)
-
 nypd <- nypd %>%
   mutate(
     report_year   = suppressWarnings(as.numeric(report_year)),
@@ -216,24 +221,16 @@ nypd <- nypd %>%
     vic_sex       = if_else(str_to_upper(vic_sex) %in% c("F", "M"), str_to_upper(vic_sex), NA_character_),
     susp_sex      = if_else(str_to_upper(susp_sex) %in% c("F", "M"), str_to_upper(susp_sex), NA_character_),
     vic_age_clean = if_else(str_to_upper(vic_age_group) %in% valid_age_groups, str_to_upper(vic_age_group), "Unknown"),
-    event_date    = as.Date(ev_chr),
-    report_date   = as.Date(rp_chr),
+    event_date    = as.Date(occurred_on),    # data do incidente
+    report_date   = as.Date(reported_on),    # data da queixa
     incident_date = coalesce(event_date, report_date),
     year          = year(incident_date),
     month_num     = month(incident_date),
     day_num       = day(incident_date),
-    month_lbl     = factor(month.abb[month_num], levels = month.abb),
     wday_lbl      = wday(incident_date, label = TRUE, abbr = TRUE, week_start = 1),
     wday_num      = wday(incident_date, week_start = 1),
     day_type      = if_else(wday_num %in% c(6, 7), "Weekend", "Weekdays"),
-    hour_num      = if ("hour" %in% names(.)) {
-      h <- suppressWarnings(as.integer(hour))
-      if_else(!is.na(h) & h >= 0L & h <= 23L, h, NA_integer_)
-    } else if ("cmplnt_fr_tm" %in% names(.)) {
-      parse_hour_clean(cmplnt_fr_tm)
-    } else {
-      rep(NA_integer_, n())
-    },
+    hour_num      = if_else(hour >= 0 & hour <= 23, as.integer(hour), NA_integer_),
     season = factor(
       case_when(
         month_num %in% c(12, 1, 2)  ~ "Winter",
@@ -1050,21 +1047,9 @@ all_plots <- list(
   hosp_06_season      = fig_hosp_06_season
 )
 
-find_col <- function(df, cands) {
-  nms <- names(df); hit <- nms[tolower(nms) %in% tolower(cands)]
-  if (length(hit) > 0) hit[1] else NA_character_
-}
-lat_c <- find_col(nypd, c("latitude", "lat", "y_lat", "lat_dd"))
-lon_c <- find_col(nypd, c("longitude", "lon", "lng", "long", "x_lon", "lon_dd"))
-
 prep_map_df <- function(df) {
-  if (!is.na(lat_c) && !is.na(lon_c)) {
-    df$.lat <- suppressWarnings(as.numeric(df[[lat_c]]))
-    df$.lon <- suppressWarnings(as.numeric(df[[lon_c]]))
-  } else {
-    df$.lat <- NA_real_
-    df$.lon <- NA_real_
-  }
+  df$.lat <- suppressWarnings(as.numeric(df$latitude))
+  df$.lon <- suppressWarnings(as.numeric(df$longitude))
   keep <- intersect(names(df), c(
     ".lat", ".lon", "crime_space", "prem_typ_desc", "prem_clean", "offense_clean",
     "ofns_desc", "pd_desc", "boro_clean", "parks_clean", "season", "day_type",
